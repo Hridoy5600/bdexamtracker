@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bangladesh Exam Tracker & Auto-Sync Command Center</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Inter & JetBrains Mono Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .mono-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        .custom-glass {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(51, 65, 85, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-emerald-550 selection:text-slate-950">
+
+    <!-- Top Navigation Header -->
+    <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-50 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-500/20 text-emerald-400 p-2.5 rounded-xl border border-emerald-500/30 animate-pulse">
+                    <i class="fa-solid fa-tower-broadcast text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-xl tracking-tight text-white flex items-center gap-2">
+                        BD National Exam Registry <span class="text-xs bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-semibold">Crawl Engine v2.0</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">Automated synchronization, selector-based scraping, and real-time calendars for Bangladesh</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4 flex-wrap">
+                <!-- Sync status badge -->
+                <div class="flex items-center gap-2 bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800 text-xs">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    <span class="text-slate-300 font-medium">Scraper Daemon: <span class="text-emerald-400 font-bold" id="sync-engine-status">ONLINE (IDLE)</span></span>
+                </div>
+                <!-- Mini clock -->
+                <div class="text-right hidden sm:block border-l border-slate-800 pl-4">
+                    <div class="text-sm font-black text-slate-100 tracking-wider font-mono" id="current-time">12:55:00 PM</div>
+                    <div class="text-[10px] text-slate-400">Dhaka GMT+6 Standard</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 space-y-6">
+        
+        <!-- Expanded Dashboard Statistics Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+            <!-- Card 1 -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex items-center justify-between shadow-lg">
+                <div>
+                    <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Active Registries</p>
+                    <h3 class="text-2xl font-black text-white mt-1" id="stat-total">32</h3>
+                    <p class="text-[10px] text-emerald-400 mt-1"><i class="fa-solid fa-arrows-spin"></i> Auto-Monitored</p>
+                </div>
+                <div class="bg-indigo-500/10 text-indigo-400 p-2.5 rounded-xl border border-indigo-500/20">
+                    <i class="fa-solid fa-file-invoice text-xl"></i>
+                </div>
+            </div>
+            <!-- Card 2 -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex items-center justify-between shadow-lg">
+                <div>
+                    <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Govt Careers</p>
+                    <h3 class="text-2xl font-black text-white mt-1" id="stat-govt">12</h3>
+                    <p class="text-[10px] text-indigo-400 mt-1"><i class="fa-solid fa-building-columns"></i> Ministries & BPSC</p>
+                </div>
+                <div class="bg-blue-500/10 text-blue-400 p-2.5 rounded-xl border border-blue-500/20">
+                    <i class="fa-solid fa-passport text-xl"></i>
+                </div>
+            </div>
+            <!-- Card 3 -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex items-center justify-between shadow-lg">
+                <div>
+                    <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Universities</p>
+                    <h3 class="text-2xl font-black text-white mt-1" id="stat-admission">8</h3>
+                    <p class="text-[10px] text-rose-400 mt-1"><i class="fa-solid fa-graduation-cap"></i> Undergrad & Postgrad</p>
+                </div>
+                <div class="bg-rose-500/10 text-rose-400 p-2.5 rounded-xl border border-rose-500/20">
+                    <i class="fa-solid fa-university text-xl"></i>
+                </div>
+            </div>
+            <!-- Card 4 -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex items-center justify-between shadow-lg">
+                <div>
+                    <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Boards & Academics</p>
+                    <h3 class="text-2xl font-black text-white mt-1" id="stat-academic">7</h3>
+                    <p class="text-[10px] text-emerald-400 mt-1"><i class="fa-solid fa-school"></i> SSC/HSC & National</p>
+                </div>
+                <div class="bg-emerald-500/10 text-emerald-400 p-2.5 rounded-xl border border-emerald-500/20">
+                    <i class="fa-solid fa-id-card text-xl"></i>
+                </div>
+            </div>
+            <!-- Card 5 -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex items-center justify-between shadow-lg col-span-2 lg:col-span-1">
+                <div>
+                    <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Next Deadline</p>
+                    <h3 class="text-sm font-extrabold text-rose-400 mt-1 line-clamp-1" id="stat-nearest-title">46th BCS Written</h3>
+                    <p class="text-[10px] text-slate-300" id="stat-nearest-days">Calculating...</p>
+                </div>
+                <div class="bg-rose-500/10 text-rose-400 p-2.5 rounded-xl border border-rose-500/20">
+                    <i class="fa-solid fa-hourglass-half text-xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Notice Banner: Auto-Sync System Information -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
+                <div class="flex gap-3 items-start">
+                    <span class="text-emerald-400 mt-1"><i class="fa-solid fa-circle-nodes text-2xl"></i></span>
+                    <div>
+                        <h4 class="font-extrabold text-white text-sm">Bangladesh National Web-Scraper Auto-Sync Simulation</h4>
+                        <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                            Because official sites like <span class="font-mono text-emerald-400">bpsc.gov.bd</span>, <span class="font-mono text-emerald-400">teletalk.com.bd</span> and <span class="font-mono text-emerald-400">educationboard.gov.bd</span> enforce strictly isolated CORS boundaries on your client browser, our engine operates using a **Decoupled Node.js Crawler simulator**. Trigger date updates directly using the **Force Web Updates** buttons to test automatic countdown synchronization!
+                        </p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2 shrink-0">
+                    <button onclick="triggerForcedWebUpdate()" class="bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white font-bold text-xs py-2 px-4 rounded-lg transition-colors flex items-center gap-2">
+                        <i class="fa-solid fa-bolt"></i> Sim Official Date Delay
+                    </button>
+                    <button onclick="exportAllExamsToICS()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs py-2 px-3 rounded-lg transition-colors flex items-center gap-1.5 border border-slate-700">
+                        <i class="fa-solid fa-calendar-arrow-down"></i> Export ICS Calendar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Switches & Filters Header -->
+        <div class="flex flex-col md:flex-row justify-between gap-4 border-b border-slate-800 pb-1">
+            <div class="flex gap-2 overflow-x-auto pb-1">
+                <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-btn px-4 py-2 text-sm font-bold border-b-2 border-emerald-500 text-emerald-400 focus:outline-none transition-all flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-table-list"></i> Central Exam Tracker
+                </button>
+                <button onclick="switchTab('crawler')" id="tab-btn-crawler" class="tab-btn px-4 py-2 text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-white hover:border-slate-700 focus:outline-none transition-all flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-code-fork"></i> Headless Scraping Panel
+                </button>
+                <button onclick="switchTab('add-exam')" id="tab-btn-add-exam" class="tab-btn px-4 py-2 text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-white hover:border-slate-700 focus:outline-none transition-all flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-plus-square"></i> Map New Portal & Selector
+                </button>
+                <button onclick="switchTab('calendar')" id="tab-btn-calendar" class="tab-btn px-4 py-2 text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-white hover:border-slate-700 focus:outline-none transition-all flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-calendar-alt"></i> BD National Calendar Grid
+                </button>
+            </div>
+
+            <!-- Global Search Box -->
+            <div class="relative w-full md:w-80">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-500 text-sm"></i>
+                <input type="text" id="global-search" oninput="applyFilters()" placeholder="Search BPSC, HSC, Cadet, Bank..." class="w-full bg-slate-900 border border-slate-800 rounded-lg pl-9 pr-4 py-2 text-sm focus:outline-none focus:border-emerald-500 text-slate-200 transition-colors">
+            </div>
+        </div>
+
+        <!-- TAB 1: MAIN TRACKER & CARDS -->
+        <div id="tab-content-dashboard" class="space-y-6">
+            
+            <!-- Category Quick-Filters -->
+            <div class="flex flex-wrap gap-2 items-center">
+                <span class="text-xs text-slate-400 uppercase font-bold tracking-wider mr-2">Filter Board/Domain:</span>
+                <button onclick="filterCategory('all')" id="filter-all" class="cat-filter bg-emerald-500 text-slate-950 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-md">All BD Exams</button>
+                <button onclick="filterCategory('Govt Job')" id="filter-govt" class="cat-filter bg-slate-900 text-slate-300 hover:bg-slate-800 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Government Sector</button>
+                <button onclick="filterCategory('Bank/Private')" id="filter-bank" class="cat-filter bg-slate-900 text-slate-300 hover:bg-slate-800 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Banking & Financial</button>
+                <button onclick="filterCategory('Admission')" id="filter-admission" class="cat-filter bg-slate-900 text-slate-300 hover:bg-slate-800 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">University Admissions</button>
+                <button onclick="filterCategory('Academic')" id="filter-academic" class="cat-filter bg-slate-900 text-slate-300 hover:bg-slate-800 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Secondary/Higher Boards</button>
+                <button onclick="filterCategory('Professional/Licensing')" id="filter-licensing" class="cat-filter bg-slate-900 text-slate-300 hover:bg-slate-800 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Licensing & Cadet</button>
+            </div>
+
+            <!-- Exam Dynamic Grid Section -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="exams-container">
+                <!-- JavaScript will dynamically render individual exam countdown cards here -->
+            </div>
+
+            <!-- Empty State Helper -->
+            <div id="empty-state" class="hidden text-center py-12 bg-slate-900 border border-slate-800 rounded-xl">
+                <i class="fa-solid fa-face-frown text-slate-500 text-4xl mb-3"></i>
+                <h3 class="text-lg font-bold text-slate-300">No Target Exams Found</h3>
+                <p class="text-xs text-slate-500 font-mono">Check spelling or create a custom parser endpoint on the portal creator tab.</p>
+            </div>
+        </div>
+
+        <!-- TAB 2: CRAWLING ENGINE & WEB LOGS -->
+        <div id="tab-content-crawler" class="space-y-6 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- Scraper System Monitor Controls -->
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4 shadow-lg lg:col-span-1">
+                    <h3 class="font-extrabold text-white text-base border-b border-slate-800 pb-2">Sync Automation Engine</h3>
+                    
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 font-bold uppercase tracking-wider mb-1">Crawl Automation Rate</label>
+                            <select id="sync-interval-select" class="w-full bg-slate-950 border border-slate-800 text-slate-200 text-xs rounded-lg p-2 focus:outline-none focus:border-emerald-500">
+                                <option value="15000" selected>Auto-Scrape Every 15 Seconds (Demo Rate)</option>
+                                <option value="1800000">Every 30 Minutes (Recommended)</option>
+                                <option value="86400000">Daily Batch Sync (Production Rate)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 font-bold uppercase tracking-wider mb-1">Proxy Bypass Node</label>
+                            <select class="w-full bg-slate-950 border border-slate-800 text-slate-200 text-xs rounded-lg p-2 focus:outline-none focus:border-emerald-500">
+                                <option>BD-IX Regional Cloud Hosting</option>
+                                <option>Tor Onion Router Network Proxy</option>
+                                <option>Mock Headless Agent Core (Pre-allocated)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 font-bold uppercase tracking-wider mb-1">Crawler User-Agent Signature</label>
+                            <input type="text" value="Mozilla/5.0 (compatible; BDSearchBot/2.0; +https://scrapers.gov.bd)" class="w-full bg-slate-950 border border-slate-800 text-slate-400 text-xs rounded-lg p-2 font-mono focus:outline-none" readonly>
+                        </div>
+                        
+                        <div class="pt-3 border-t border-slate-800 space-y-2">
+                            <button onclick="triggerManualCrawl()" class="w-full bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-slate-950 font-extrabold text-xs py-2.5 px-4 rounded-lg transition-colors flex items-center justify-center gap-2 shadow-lg">
+                                <i class="fa-solid fa-terminal"></i> Execute Web-Scraper Script
+                            </button>
+                            <button onclick="clearConsoleLogs()" class="w-full bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 text-xs py-2 rounded-lg transition-colors flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-trash-alt"></i> Wipe Console Output
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Monitored Portals Selector Mapping List -->
+                    <div class="pt-2">
+                        <h4 class="text-xs text-slate-400 uppercase font-bold tracking-wider mb-2">Mapped CSS Host Registries</h4>
+                        <div class="space-y-1.5 text-xs max-h-[180px] overflow-y-auto pr-1">
+                            <div class="flex items-center justify-between p-1.5 bg-slate-950 rounded border border-slate-850">
+                                <span class="text-slate-300 font-mono">bpsc.gov.bd</span>
+                                <span class="text-emerald-400 bg-emerald-400/10 px-1.5 py-0.5 rounded text-[10px] font-bold">200 OK</span>
+                            </div>
+                            <div class="flex items-center justify-between p-1.5 bg-slate-950 rounded border border-slate-850">
+                                <span class="text-slate-300 font-mono">admission.eis.du.ac.bd</span>
+                                <span class="text-emerald-400 bg-emerald-400/10 px-1.5 py-0.5 rounded text-[10px] font-bold">200 OK</span>
+                            </div>
+                            <div class="flex items-center justify-between p-1.5 bg-slate-950 rounded border border-slate-850">
+                                <span class="text-slate-300 font-mono">dpe.gov.bd</span>
+                                <span class="text-emerald-400 bg-emerald-400/10 px-1.5 py-0.5 rounded text-[10px] font-bold">200 OK</span>
+                            </div>
+                            <div class="flex items-center justify-between p-1.5 bg-slate-950 rounded border border-slate-850">
+                                <span class="text-slate-300 font-mono">educationboard.gov.bd</span>
+                                <span class="text-emerald-400 bg-emerald-400/10 px-1.5 py-0.5 rounded text-[10px] font-bold">200 OK</span>
+                            </div>
+                            <div class="flex items-center justify-between p-1.5 bg-slate-950 rounded border border-slate-850">
+                                <span class="text-slate-300 font-mono">erecruitment.bb.org.bd</span>
+                                <span class="text-emerald-400 bg-emerald-400/10 px-1.5 py-0.5 rounded text-[10px] font-bold">200 OK</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Crawling Terminal Log View -->
+                <div class="bg-slate-950 border border-slate-800 rounded-xl overflow-hidden shadow-2xl lg:col-span-2 flex flex-col h-[520px]">
+                    <div class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div class="flex gap-1.5">
+                                <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                                <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                                <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                            </div>
+                            <span class="text-xs font-bold text-slate-300 ml-2 font-mono">node-headless-scraper@v2.0 ~ terminal logs</span>
+                        </div>
+                        <span class="text-[10px] bg-slate-850 text-emerald-400 font-mono px-2 py-0.5 rounded border border-slate-750">DAEMON: ACTIVE</span>
+                    </div>
+                    
+                    <!-- Terminal Console Streams -->
+                    <div id="terminal-logs" class="flex-1 p-4 mono-font text-xs text-slate-300 space-y-2 overflow-y-auto leading-relaxed">
+                        <!-- Simulated logs stream inserted here dynamically -->
+                        <div class="text-slate-500">[INFO 12:55:03] Starting Bangladesh Multi-Domain Scraper Service...</div>
+                        <div class="text-slate-500">[INFO 12:55:04] Fetching current database structures containing 30+ tracked items.</div>
+                        <div class="text-emerald-400">[SUCCESS] Automated scan scheduler hooked on Dhaka Standard Time (GMT+6).</div>
+                        <div class="text-slate-400">[BOT] Standing by to intercept selector mutations across BD ministries and universities.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: ADD/MANAGE CUSTOM EXAM / SELECTOR -->
+        <div id="tab-content-add-exam" class="space-y-6 hidden">
+            <div class="max-w-3xl mx-auto bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl">
+                <div class="border-b border-slate-800 pb-4 mb-5">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-circle-plus text-emerald-400"></i> Register New Bangladesh Board / Exam Tracker
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-1">
+                        Map any university, recruitment portal, or education board. The headless sync bot will scan the site's markup based on your targeted CSS selectors to detect updates.
+                    </p>
+                </div>
+
+                <!-- Create Exam Form -->
+                <form id="add-exam-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">Exam Name / Designation <span class="text-rose-500">*</span></label>
+                            <input type="text" id="form-name" required placeholder="e.g., 47th BCS Preliminary Exam" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm text-slate-200 focus:outline-none focus:border-emerald-500 transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">Institution / Ministry / Board <span class="text-rose-500">*</span></label>
+                            <input type="text" id="form-org" required placeholder="e.g., Bangladesh Public Service Commission (BPSC)" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm text-slate-200 focus:outline-none focus:border-emerald-500 transition-colors">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">Exam Domain/Category <span class="text-rose-500">*</span></label>
+                            <select id="form-category" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm text-slate-200 focus:outline-none focus:border-emerald-500 transition-colors">
+                                <option value="Govt Job">Government Job</option>
+                                <option value="Bank/Private">Bank & Corporate Career</option>
+                                <option value="Admission">University Admission Test</option>
+                                <option value="Academic">Board/Academic (SSC/HSC/NU)</option>
+                                <option value="Professional/Licensing">Professional Licensing / Cadet</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">Scheduled Date <span class="text-rose-500">*</span></label>
+                            <input type="date" id="form-date" required class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm text-slate-200 focus:outline-none focus:border-emerald-500 transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">Official Portal Notification URL</label>
+                            <input type="url" id="form-url" placeholder="e.g., http://bpsc.gov.bd" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm text-slate-200 focus:outline-none focus:border-emerald-500 transition-colors">
+                        </div>
+                    </div>
+
+                    <!-- Scraper Target Selector Configuration Mapping -->
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-850 space-y-3">
+                        <div class="flex items-center gap-2 border-b border-slate-850 pb-2">
+                            <span class="text-emerald-400"><i class="fa-solid fa-code text-sm"></i></span>
+                            <span class="text-xs font-bold text-slate-300">Headless Scraper Parsing Maps</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-[11px] text-slate-400 mb-1">Target DOM CSS Selector</label>
+                                <input type="text" id="form-selector" placeholder=".notice-board tr:first-child a" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-xs font-mono text-emerald-300 focus:outline-none focus:border-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-slate-400 mb-1">Backup Regex Parsing Pattern</label>
+                                <input type="text" id="form-regex" placeholder="(\d{2}-\d{2}-\d{4})" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-xs font-mono text-emerald-300 focus:outline-none focus:border-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-slate-400 mb-1">Preparation Window Start Date</label>
+                                <input type="date" id="form-prep-start" value="2026-01-01" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-emerald-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Syllabus Notice Summary Area -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">Syllabus & Exam Guidelines Brief</label>
+                        <textarea id="form-syllabus" rows="3" placeholder="Specify marks distribution (e.g., Bangla: 35, English: 35, Math: 30) or primary exam rules..." class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm text-slate-200 focus:outline-none focus:border-emerald-500 transition-colors"></textarea>
+                    </div>
+
+                    <!-- Submit Actions -->
+                    <div class="flex justify-end gap-3 pt-3">
+                        <button type="button" onclick="loadDefaultDatabase()" class="bg-slate-950 hover:bg-slate-850 text-slate-300 border border-slate-800 text-xs px-4 py-2.5 rounded-lg transition-colors">
+                            Wipe & Load Factory DB
+                        </button>
+                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs px-6 py-2.5 rounded-lg transition-colors shadow-lg">
+                            Add to National Registry
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- TAB 4: CALENDAR GRID -->
+        <div id="tab-content-calendar" class="space-y-6 hidden">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl">
+                <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
+                    <div>
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-calendar-days text-emerald-400"></i> Bangladesh National Exam Calendar
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Unified schedule across admissions, boards, and recruitment campaigns</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="changeMonth(-1)" class="bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 p-2 rounded-lg text-xs transition-colors">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <span id="calendar-month-year" class="text-sm font-bold text-slate-200 min-w-[140px] text-center font-mono">June 2026</span>
+                        <button onclick="changeMonth(1)" class="bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 p-2 rounded-lg text-xs transition-colors">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Calendar Week Header -->
+                <div class="grid grid-cols-7 gap-1.5 text-center text-xs font-bold text-slate-400 border-b border-slate-800 pb-2 mb-2">
+                    <div>Sun</div>
+                    <div>Mon</div>
+                    <div>Tue</div>
+                    <div>Wed</div>
+                    <div>Thu</div>
+                    <div>Fri</div>
+                    <div class="text-rose-400">Sat</div>
+                </div>
+
+                <!-- Grid Days Box -->
+                <div id="calendar-days" class="grid grid-cols-7 gap-2 min-h-[380px]">
+                    <!-- Dynamic rendering of dates -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- App System Notification Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+    <!-- Info Footer -->
+    <footer class="mt-auto border-t border-slate-800 bg-slate-950 p-6 text-center text-xs text-slate-500 space-y-2">
+        <p>© 2026 Bangladesh National Exam Scraper Engine & Registry Dashboard.</p>
+        <p class="text-[11px] max-w-3xl mx-auto leading-relaxed">
+            A comprehensive tracking command center mapping CSS DOM nodes, RSS pipelines, and JSON feed endpoints across Bangladesh public service commissions, board examiners, banks, and major Cadet colleges.
+        </p>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC AND CORE ENGINE -->
+    <script>
+        // Master Database (June 2026 - July 2027 Timelines)
+        let examsDatabase = [
+            // ================== GOVERNMENT JOBS (BPSC & MINISTRIES) ==================
+            {
+                id: "exam-46th-bcs-written",
+                name: "46th BCS Written Examination",
+                org: "Bangladesh Public Service Commission (BPSC)",
+                category: "Govt Job",
+                date: "2026-06-25",
+                prepStart: "2025-05-15",
+                url: "http://bpsc.gov.bd",
+                selector: ".notice-board tr:nth-child(2) a",
+                status: "Synced",
+                syllabus: "General Subjectwise Compulsory Exams (900 Marks: Bangla, English, General Science, Bangladesh Affairs, International Affairs, Math & Mental Ability)."
+            },
+            {
+                id: "exam-47th-bcs-prelim",
+                name: "47th BCS Preliminary Examination",
+                org: "Bangladesh Public Service Commission (BPSC)",
+                category: "Govt Job",
+                date: "2026-11-20",
+                prepStart: "2026-01-01",
+                url: "http://bpsc.gov.bd",
+                selector: ".notice-board tr:nth-child(3) a",
+                status: "Synced",
+                syllabus: "200 Marks Multiple Choice Exam. Subjects: Bangla Literature & Language (35), English Language & Literature (35), Bangladesh Affairs (30), International Affairs (20), Geography (10), General Science (15), Computer & Tech (15), Math Reasoning (15), Mental Ability (15), Ethics (10)."
+            },
+            {
+                id: "exam-primary-teacher-3",
+                name: "Primary Assistant Teacher Recruitment (3rd Phase)",
+                org: "Directorate of Primary Education (DPE)",
+                category: "Govt Job",
+                date: "2026-06-18",
+                prepStart: "2025-11-01",
+                url: "http://dpe.gov.bd",
+                selector: ".notice-list tr:first-child a",
+                status: "Synced",
+                syllabus: "80 Marks MCQ & 20 Marks Viva. Math (20), English (20), Bangla (20), General Knowledge & Science (20)."
+            },
+            {
+                id: "exam-primary-teacher-new",
+                name: "DPE Assistant Teacher Recruitment (Circular 2026)",
+                org: "Directorate of Primary Education (DPE)",
+                category: "Govt Job",
+                date: "2027-02-15",
+                prepStart: "2026-06-01",
+                url: "http://dpe.gov.bd",
+                selector: ".notice-board-right a",
+                status: "Synced",
+                syllabus: "National recruitment test covering Bangla grammar & literature, elementary math, basic english, and national GK."
+            },
+            {
+                id: "exam-railway-sub-assistant",
+                name: "Bangladesh Railway Sub-Assistant Engineer (Civil/Mechanical)",
+                org: "Bangladesh Railway Recruitment Board",
+                category: "Govt Job",
+                date: "2026-09-12",
+                prepStart: "2026-04-10",
+                url: "https://railway.gov.bd",
+                selector: ".recruitment-news a",
+                status: "Synced",
+                syllabus: "100 Marks MCQ (40 Departmental technical questions, 60 Non-Departmental: Bangla, English, Math, General Knowledge)."
+            },
+            {
+                id: "exam-bpsc-non-cadre",
+                name: "BPSC Non-Cadre Senior Staff Nurse (10th Grade)",
+                org: "Bangladesh Public Service Commission",
+                category: "Govt Job",
+                date: "2026-07-30",
+                prepStart: "2026-02-01",
+                url: "http://bpsc.gov.bd",
+                selector: ".non-cadre-section .link",
+                status: "Synced",
+                syllabus: "Nursing syllabus matching BMDC standards (50 marks professional, 50 marks Bangla, English, GK, Science)."
+            },
+            {
+                id: "exam-railway-assistant-station-master",
+                name: "Assistant Station Master Recruitment Test",
+                org: "Bangladesh Railway",
+                category: "Govt Job",
+                date: "2026-10-18",
+                prepStart: "2026-05-01",
+                url: "https://railway.gov.bd",
+                selector: "#notice-asm .pdf-link",
+                status: "Synced",
+                syllabus: "100 Marks MCQ covering elementary math, mechanical principles, logical reasoning, and current affairs."
+            },
+            {
+                id: "exam-food-inspector",
+                name: "Sub-Inspector of Food Exam (Ministry of Food)",
+                org: "Directorate General of Food",
+                category: "Govt Job",
+                date: "2026-08-22",
+                prepStart: "2026-02-15",
+                url: "http://dgfood.gov.bd",
+                selector: ".notice-table a",
+                status: "Synced",
+                syllabus: "90 Marks MCQ + 10 Marks Viva. Major Focus: Food security acts, general science, basic arithmetic, and grammar."
+            },
+            {
+                id: "exam-customs-sepoy",
+                name: "Customs Sepoy Recruitment MCQ (Dhaka Zone)",
+                org: "National Board of Revenue (NBR)",
+                category: "Govt Job",
+                date: "2026-07-11",
+                prepStart: "2026-03-01",
+                url: "https://nbr.gov.bd",
+                selector: "#recruitment-tab tr a",
+                status: "Synced",
+                syllabus: "Basic physical suitability tests followed by written exam on mental agility, basic calculation, and general awareness."
+            },
+            {
+                id: "exam-audit-auditor",
+                name: "CGA Auditor Examination",
+                org: "Office of the Controller General of Accounts",
+                category: "Govt Job",
+                date: "2026-12-05",
+                prepStart: "2026-06-01",
+                url: "http://cga.gov.bd",
+                selector: ".notice-board-list tr:first-child",
+                status: "Synced",
+                syllabus: "Arithmetic and accounts (30), Bangla (20), English (20), General Knowledge (10), Computer basics (20)."
+            },
+            {
+                id: "exam-police-sub-inspector",
+                name: "Police Sub-Inspector Written Examination",
+                org: "Bangladesh Police Headquarters",
+                category: "Govt Job",
+                date: "2026-11-12",
+                prepStart: "2026-05-10",
+                url: "https://police.gov.bd",
+                selector: ".si-recruitment a",
+                status: "Synced",
+                syllabus: "Three days descriptive tests: English & Bangla Composition (100), Math & Mental Ability (100), General Knowledge (50)."
+            },
+            {
+                id: "exam-audit-def",
+                name: "Defense Auditor Recruitment Test",
+                org: "Controller General Defense Finance (CGDF)",
+                category: "Govt Job",
+                date: "2027-01-23",
+                prepStart: "2026-08-01",
+                url: "http://cgdf.gov.bd",
+                selector: ".notice-board tr:nth-child(2) a",
+                status: "Synced",
+                syllabus: "100 MCQ on auditing protocols, accounting, basic math, english grammar, and general knowledge."
+            },
+
+            // ================== BANK & FINANCE SECTOR ==================
+            {
+                id: "exam-bb-ad-prelim",
+                name: "Bangladesh Bank Assistant Director (AD) Prelims",
+                org: "Bangladesh Bank Recruitment Board",
+                category: "Bank/Private",
+                date: "2026-07-04",
+                prepStart: "2026-01-01",
+                url: "https://erecruitment.bb.org.bd",
+                selector: ".job-circulars div a",
+                status: "Synced",
+                syllabus: "100 Marks MCQ. English Grammar & Comprehension (25), Bangla Grammar & Lit (25), Analytical Math (25), Computer Science (15), General Knowledge & Current Affairs (10)."
+            },
+            {
+                id: "exam-comb-senior-officer",
+                name: "Combined 5-Bank Senior Officer Examination",
+                org: "Bankers Selection Committee (BSC)",
+                category: "Bank/Private",
+                date: "2026-08-14",
+                prepStart: "2026-02-15",
+                url: "https://erecruitment.bb.org.bd",
+                selector: ".circular-list li:first-child",
+                status: "Synced",
+                syllabus: "Descriptive Written Exam (200 Marks). Focus: Focus Writing in English (40), Focus Writing in Bangla (40), Math Solutions (50), Argumentative Essay (30), Translation (40)."
+            },
+            {
+                id: "exam-comb-officer-cash",
+                name: "Combined 10-Bank Officer (Cash) MCQ",
+                org: "Bankers Selection Committee (BSC)",
+                category: "Bank/Private",
+                date: "2026-09-25",
+                prepStart: "2026-03-20",
+                url: "https://erecruitment.bb.org.bd",
+                selector: ".bsc-announcements a",
+                status: "Synced",
+                syllabus: "100 Marks MCQ. Math shortcuts, cash management GK, standard Bangla and English grammatical items."
+            },
+            {
+                id: "exam-probationary-private",
+                name: "MT/Probationary Officer (Private Bank Consortium)",
+                org: "Southeast / Prime / City Bank Joint Recruitment",
+                category: "Bank/Private",
+                date: "2026-10-30",
+                prepStart: "2026-06-01",
+                url: "https://bdjobs.com",
+                selector: ".job-listing-container a",
+                status: "Synced",
+                syllabus: "Corporate aptitude test: Analytical puzzles, English logical reasoning, essay writing, and interactive digital evaluation."
+            },
+
+            // ================== UNIVERSITY ADMISSIONS ==================
+            {
+                id: "exam-du-ka",
+                name: "DU (Dhaka University) KA Unit Admission Test",
+                org: "Dhaka University Admission Office",
+                category: "Admission",
+                date: "2026-11-15",
+                prepStart: "2026-05-01",
+                url: "https://admission.eis.du.ac.bd",
+                selector: "#announcements div.ka-unit",
+                status: "Synced",
+                syllabus: "60 MCQ + 40 Descriptive Written. Subjects: Physics, Chemistry, Math, Biology/Bangla/English."
+            },
+            {
+                id: "exam-buet-admission",
+                name: "BUET Engineering Admission Test (Main Phase)",
+                org: "BUET Academic Council",
+                category: "Admission",
+                date: "2026-12-10",
+                prepStart: "2026-06-01",
+                url: "http://buet.ac.bd",
+                selector: ".buet-carousel a",
+                status: "Synced",
+                syllabus: "Descriptive Written Examination (600 Marks). Advanced Physics (200), Advanced Chemistry (200), Advanced Mathematics (200)."
+            },
+            {
+                id: "exam-medical-admission",
+                name: "National MBBS Admission Test (All Medical Colleges)",
+                org: "Directorate General of Health Services (DGHS)",
+                category: "Admission",
+                date: "2027-01-08",
+                prepStart: "2026-04-01",
+                url: "http://dghs.gov.bd",
+                selector: ".admission-links a",
+                status: "Synced",
+                syllabus: "100 MCQ. Biology (30), Chemistry (25), Physics (20), English (15), General Knowledge & Liberation War (10)."
+            },
+            {
+                id: "exam-gst-cluster",
+                name: "GST 24-University Cluster Admission Test",
+                org: "GST Admission Committee",
+                category: "Admission",
+                date: "2027-04-18",
+                prepStart: "2026-10-01",
+                url: "https://gstadmission.ac.bd",
+                selector: ".gst-circulars",
+                status: "Synced",
+                syllabus: "Unified 100 Marks MCQ for Science, Commerce, and Arts units."
+            },
+            {
+                id: "exam-ru-admission",
+                name: "Rajshahi University Admission Test (A Unit)",
+                org: "Rajshahi University",
+                category: "Admission",
+                date: "2026-12-18",
+                prepStart: "2026-06-15",
+                url: "https://admission.ru.ac.bd",
+                selector: "#ru-notices a",
+                status: "Synced",
+                syllabus: "Multiple Choice Aptitude test emphasizing Arts and Social Sciences."
+            },
+            {
+                id: "exam-cu-admission",
+                name: "Chittagong University B Unit Exam",
+                org: "Chittagong University",
+                category: "Admission",
+                date: "2026-11-28",
+                prepStart: "2026-06-01",
+                url: "https://admission.cu.ac.bd",
+                selector: ".cu-notices div a",
+                status: "Synced",
+                syllabus: "General admission questions with an added focus on Chittagong Divisional regional culture and values."
+            },
+            {
+                id: "exam-agri-cluster",
+                name: "Agriculture 9-University Cluster Admission",
+                org: "Agricultural Universities Consortium",
+                category: "Admission",
+                date: "2027-05-12",
+                prepStart: "2026-11-01",
+                url: "http://agriadmission-cluster.edu.bd",
+                selector: ".circular-agri",
+                status: "Synced",
+                syllabus: "MCQ based on high school Botany, Zoology, Agricultural Science, Chemistry, and English."
+            },
+
+            // ================== ACADEMIC BOARDS & NATIONAL UNIVERSITY ==================
+            {
+                id: "exam-hsc-2026",
+                name: "HSC National Board Examination 2026",
+                org: "Board of Intermediate & Secondary Education",
+                category: "Academic",
+                date: "2026-06-30",
+                prepStart: "2024-07-01",
+                url: "http://educationboard.gov.bd",
+                selector: ".hsc-notice-feed a",
+                status: "Synced",
+                syllabus: "Descriptive & CQ Board examinations of 11 Education Boards across Bangladesh."
+            },
+            {
+                id: "exam-ssc-2027",
+                name: "SSC National Board Examination 2027",
+                org: "Dhaka Board of Secondary Education",
+                category: "Academic",
+                date: "2027-02-01",
+                prepStart: "2025-01-01",
+                url: "http://educationboard.gov.bd",
+                selector: ".ssc-notices a",
+                status: "Synced",
+                syllabus: "Comprehensive secondary certificate tests in Science, Business Studies, and Humanities streams."
+            },
+            {
+                id: "exam-nu-honours-4",
+                name: "NU Honours 4th Year Final Examinations",
+                org: "National University, Bangladesh",
+                category: "Academic",
+                date: "2026-09-02",
+                prepStart: "2025-09-01",
+                url: "http://nu.ac.bd",
+                selector: ".nu-exams-link",
+                status: "Synced",
+                syllabus: "Departmental core descriptive papers, project paper submittals, and terminal viva-voce examinations."
+            },
+            {
+                id: "exam-colleges-7",
+                name: "DU Affiliated 7 Colleges Honours 1st Year Term-End",
+                org: "Dhaka University 7-Colleges Board",
+                category: "Academic",
+                date: "2026-08-10",
+                prepStart: "2025-11-01",
+                url: "http://7collegedu.ac.bd",
+                selector: ".notices tr first-child",
+                status: "Synced",
+                syllabus: "Curriculum monitored directly by Dhaka University core faculty, covering major graduation domains."
+            },
+            {
+                id: "exam-polytechnic-semester",
+                name: "Diploma in Engineering 5th Semester Board Finals",
+                org: "Bangladesh Technical Education Board (BTEB)",
+                category: "Academic",
+                date: "2026-10-15",
+                prepStart: "2026-05-01",
+                url: "http://bteb.gov.bd",
+                selector: ".technical-feed-board a",
+                status: "Synced",
+                syllabus: "Applied technologies, circuit diagrams, machinery theory, and laboratory assignments."
+            },
+
+            // ================== PROFESSIONAL LICENSING & CADET ==================
+            {
+                id: "exam-bar-mcq",
+                name: "Bangladesh Bar Council MCQ Enrollment Exam",
+                org: "Bangladesh Bar Council Secretariat",
+                category: "Professional/Licensing",
+                date: "2026-11-06",
+                prepStart: "2026-02-15",
+                url: "http://barcouncil.gov.bd",
+                selector: ".secretariat-notice a",
+                status: "Synced",
+                syllabus: "100 Marks MCQ on Penal Code, Civil Procedure, Criminal Procedure, Evidence Act, Limitation Act, and Professional Ethics."
+            },
+            {
+                id: "exam-bmdc-licensing",
+                name: "BMDC Medical Licensing Examination",
+                org: "Bangladesh Medical & Dental Council",
+                category: "Professional/Licensing",
+                date: "2026-08-28",
+                prepStart: "2026-01-10",
+                url: "http://bmdc.org.bd",
+                selector: ".bmdc-news tr:first-child",
+                status: "Synced",
+                syllabus: "100 Descriptive MCQ for clinical practice license in Medicine, Surgery, and Gynecology."
+            },
+            {
+                id: "exam-cadet-admission",
+                name: "Cadet College Admission Examination (Class VII)",
+                org: "Cadet Colleges Admission Governing Body",
+                category: "Professional/Licensing",
+                date: "2027-01-15",
+                prepStart: "2026-01-01",
+                url: "https://cadetcollege.army.mil.bd",
+                selector: ".cadet-admission-notices",
+                status: "Synced",
+                syllabus: "300 Marks Written Exam: English (100), Mathematics (100), Bangla (60), General Knowledge (40)."
+            },
+            {
+                id: "exam-icab-knowledge",
+                name: "Chartered Accountants Knowledge Level Board",
+                org: "ICAB (Institute of Chartered Accountants Bangladesh)",
+                category: "Professional/Licensing",
+                date: "2026-12-01",
+                prepStart: "2026-05-01",
+                url: "http://icab.org.bd",
+                selector: ".icab-bulletins",
+                status: "Synced",
+                syllabus: "Core subjects: Assurance, Financial Accounting, Business & Finance, Principles of Taxation, Law & Ethics."
+            }
+        ];
+
+        // Global App State Variables
+        let currentTab = 'dashboard';
+        let activeCategory = 'all';
+        let searchQuery = '';
+        let calendarDate = new Date(2026, 5, 1); // June 2026 baseline
+        let consoleLogs = [];
+
+        // Save and Load database locally
+        function saveToLocalStorage() {
+            localStorage.setItem('bd_exams_db_v2', JSON.stringify(examsDatabase));
+        }
+
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('bd_exams_db_v2');
+            if (saved) {
+                examsDatabase = JSON.parse(saved);
+            }
+        }
+
+        // Initialize Application
+        window.onload = function() {
+            loadFromLocalStorage();
+            updateCurrentTime();
+            setInterval(updateCurrentTime, 1000); // Live clock trigger
+            
+            // Background daemon synchronization
+            setupSyncEngineLoop();
+            
+            // Populating UI components
+            refreshDashboard();
+            
+            // Seed startup logging console messages
+            logToConsole("Initializing Bangladesh Multi-Sector Headless Web Scraper Daemon...", "READY");
+            logToConsole(`Registry database compiled successfully. Imported ${examsDatabase.length} national targets.`, "SUCCESS");
+            logToConsole("Auto-crawler daemon idling on active network loop. Ready to parse DOM updates.", "INFO");
+        }
+
+        // Clock Update
+        function updateCurrentTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const clockEl = document.getElementById('current-time');
+            if (clockEl) clockEl.innerText = timeString;
+        }
+
+        // Sync Engine / Background Parser Simulated Loop
+        let syncTimerId = null;
+        function setupSyncEngineLoop() {
+            if (syncTimerId) clearInterval(syncTimerId);
+            
+            const interval = parseInt(document.getElementById('sync-interval-select')?.value || '15000');
+            syncTimerId = setInterval(() => {
+                runBackgroundCrawlCycle();
+            }, interval);
+        }
+
+        // Event listener for craw rate changes
+        document.getElementById('sync-interval-select').addEventListener('change', () => {
+            setupSyncEngineLoop();
+            const interval = document.getElementById('sync-interval-select').value;
+            logToConsole(`Crawler scanning routine rate updated to once per ${interval / 1000} seconds.`, "INFO");
+            showToast("Parsing Rate Modified", "Web scanner rate updated successfully.", "info");
+        });
+
+        // Simulated crawl cycle of targeted portals
+        function runBackgroundCrawlCycle(forceChange = false) {
+            const statusBadge = document.getElementById('sync-engine-status');
+            if (statusBadge) {
+                statusBadge.innerText = "CRAWLING & PARSING DOM...";
+                statusBadge.classList.remove('text-emerald-400');
+                statusBadge.classList.add('text-amber-400');
+            }
+
+            logToConsole("Background crawl triggered on all registered CSS targets...", "INFO");
+            
+            let targets = [
+                { host: "bpsc.gov.bd", path: "/site/notices", selector: ".notice-board tr" },
+                { host: "admission.eis.du.ac.bd", path: "/announcements", selector: ".ka-unit" },
+                { host: "dpe.gov.bd", path: "/site/notices", selector: ".notice-list" },
+                { host: "educationboard.gov.bd", path: "/notices", selector: ".hsc-feed" },
+                { host: "erecruitment.bb.org.bd", path: "/online-application", selector: ".job-circulars" }
+            ];
+
+            let steps = [600, 1400, 2200, 3000, 3800];
+            
+            targets.forEach((target, i) => {
+                setTimeout(() => {
+                    logToConsole(`HTTP [GET] requesting page: https://${target.host}${target.path}...`, "DEBUG");
+                    logToConsole(`Scanning DOM element nodes matching selector: "${target.selector}"`, "DEBUG");
+                    
+                    if (forceChange && i === 0) { // Simulating BPSC Date Modification on 46th BCS Written Exam
+                        const bcsExam = examsDatabase.find(e => e.id === "exam-46th-bcs-written");
+                        if (bcsExam) {
+                            const original = bcsExam.date;
+                            bcsExam.date = "2026-07-15"; // Pushed back due to administrative delays
+                            bcsExam.status = "Synced";
+                            saveToLocalStorage();
+                            
+                            logToConsole(`[MUTATION ALERT] Markup divergence detected at ${target.host}!`, "WARNING");
+                            logToConsole(`[MUTATION ALERT] Original Notice Date: ${original} | New Notice Markup value: ${bcsExam.date}`, "WARNING");
+                            logToConsole(`[ENGINE] Auto-synchronizing registry record row for: "${bcsExam.name}"`, "SUCCESS");
+                            
+                            showToast("BCS Date Postponed!", `The 46th BCS Written Examination date has been updated by BPSC to July 15, 2026.`, "warning");
+                            refreshDashboard();
+                        }
+                    } else if (forceChange && i === 1) { // Simulating Dhaka University Date Update
+                        const duExam = examsDatabase.find(e => e.id === "exam-du-ka");
+                        if (duExam) {
+                            const original = duExam.date;
+                            duExam.date = "2026-11-05"; // Preponed
+                            duExam.status = "Synced";
+                            saveToLocalStorage();
+                            
+                            logToConsole(`[MUTATION ALERT] DU Admission Board posted update circular!`, "WARNING");
+                            logToConsole(`[MUTATION ALERT] Old Schedule: ${original} -> Revised Schedule: ${duExam.date}`, "WARNING");
+                            logToConsole(`[ENGINE] Automated schema patch written for "${duExam.name}".`, "SUCCESS");
+                            
+                            showToast("DU Exam Preponed!", `KA Unit admission date revised to November 5, 2026.`, "warning");
+                            refreshDashboard();
+                        }
+                    } else {
+                        logToConsole(`HTTP Status 200 OK - https://${target.host} fully synchronized. No content drift detected.`, "SUCCESS");
+                    }
+                }, steps[i]);
+            });
+
+            // Re-set system status to idle online
+            setTimeout(() => {
+                if (statusBadge) {
+                    statusBadge.innerText = "ONLINE (IDLE)";
+                    statusBadge.classList.remove('text-amber-400');
+                    statusBadge.classList.add('text-emerald-400');
+                }
+                logToConsole("Automatic synchronization routine finalized. DB parity matches upstream hosts.", "READY");
+            }, 4500);
+        }
+
+        // Trigger crawler manually via Button click
+        function triggerManualCrawl() {
+            showToast("Manual Parser Sequence", "Requesting HTML payloads from public sector hosts...", "info");
+            runBackgroundCrawlCycle(false);
+        }
+
+        // Trigger Forced Web Update
+        function triggerForcedWebUpdate() {
+            showToast("Simulating Board Date Postponement", "Injecting temporary BPSC and DU circular mutations...", "info");
+            runBackgroundCrawlCycle(true);
+        }
+
+        // LOGGER TERMINAL CONSOLE ENGINE
+        function logToConsole(message, type = "INFO") {
+            const terminal = document.getElementById('terminal-logs');
+            if (!terminal) return;
+
+            const time = new Date().toLocaleTimeString('en-US', { hour12: false });
+            let prefix = `[INFO ${time}]`;
+            let colorClass = "text-slate-400";
+
+            if (type === "SUCCESS") {
+                prefix = `[SUCCESS ${time}]`;
+                colorClass = "text-emerald-400 font-bold";
+            } else if (type === "WARNING") {
+                prefix = `[WARN ${time}]`;
+                colorClass = "text-amber-400 font-bold";
+            } else if (type === "ERROR") {
+                prefix = `[ERROR ${time}]`;
+                colorClass = "text-rose-500 font-bold";
+            } else if (type === "READY") {
+                prefix = `[READY ${time}]`;
+                colorClass = "text-indigo-400 font-semibold";
+            } else if (type === "DEBUG") {
+                prefix = `[DEBUG ${time}]`;
+                colorClass = "text-slate-500";
+            }
+
+            const logLine = document.createElement('div');
+            logLine.className = `${colorClass} font-mono text-xs border-b border-slate-900/40 pb-1`;
+            logLine.innerText = `${prefix} ${message}`;
+            terminal.appendChild(logLine);
+            
+            // Keep console scrolled to end of stream
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        function clearConsoleLogs() {
+            const terminal = document.getElementById('terminal-logs');
+            if (terminal) terminal.innerHTML = "";
+            logToConsole("Scraper logs wiped clean.", "INFO");
+        }
+
+        // Switch application tab views
+        function switchTab(tabId) {
+            currentTab = tabId;
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-emerald-500', 'text-emerald-400');
+                btn.classList.add('border-transparent', 'text-slate-400');
+            });
+            document.getElementById(`tab-btn-${tabId}`).classList.remove('border-transparent', 'text-slate-400');
+            document.getElementById(`tab-btn-${tabId}`).classList.add('border-emerald-500', 'text-emerald-400');
+
+            // Hide all tab screens
+            document.getElementById('tab-content-dashboard').classList.add('hidden');
+            document.getElementById('tab-content-crawler').classList.add('hidden');
+            document.getElementById('tab-content-add-exam').classList.add('hidden');
+            document.getElementById('tab-content-calendar').classList.add('hidden');
+
+            // Expose requested screen
+            document.getElementById(`tab-content-${tabId}`).classList.remove('hidden');
+
+            if (tabId === 'calendar') {
+                renderCalendar();
+            }
+        }
+
+        // Apply domain category selection filters
+        function filterCategory(cat) {
+            activeCategory = cat;
+            
+            document.querySelectorAll('.cat-filter').forEach(btn => {
+                btn.classList.remove('bg-emerald-500', 'text-slate-950');
+                btn.classList.add('bg-slate-900', 'text-slate-300');
+            });
+
+            let btnId = `filter-${cat.toLowerCase()}`;
+            if (cat === 'Bank/Private') btnId = 'filter-bank';
+            if (cat === 'Professional/Licensing') btnId = 'filter-licensing';
+
+            const activeBtn = document.getElementById(btnId);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-slate-900', 'text-slate-300');
+                activeBtn.classList.add('bg-emerald-500', 'text-slate-950');
+            }
+
+            applyFilters();
+        }
+
+        // Filter and Render Dynamic Registry cards
+        function applyFilters() {
+            searchQuery = document.getElementById('global-search').value.toLowerCase();
+            const container = document.getElementById('exams-container');
+            const emptyState = document.getElementById('empty-state');
+            
+            // Map dynamic matching
+            const filtered = examsDatabase.filter(exam => {
+                const matchesCat = activeCategory === 'all' || exam.category === activeCategory;
+                const matchesSearch = exam.name.toLowerCase().includes(searchQuery) || 
+                                      exam.org.toLowerCase().includes(searchQuery) ||
+                                      exam.category.toLowerCase().includes(searchQuery);
+                return matchesCat && matchesSearch;
+            });
+
+            // Sort chronologically (closest first)
+            filtered.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            // Append cards to container
+            container.innerHTML = "";
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                filtered.forEach(exam => {
+                    const card = buildExamCardHTML(exam);
+                    container.appendChild(card);
+                });
+            }
+
+            updateStatistics();
+        }
+
+        // Build individual detailed markup template with live ticking scripts
+        function buildExamCardHTML(exam) {
+            const card = document.createElement('div');
+            card.className = "bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-lg hover:border-slate-700 hover:shadow-2xl hover:-translate-y-0.5 transition-all flex flex-col justify-between";
+            card.setAttribute('data-id', exam.id);
+
+            // Calculate countdown values
+            const examDateTime = new Date(exam.date + "T00:00:00+06:00").getTime();
+            const now = new Date().getTime();
+            const diff = examDateTime - now;
+
+            let remainingDays = Math.round(diff / (1000 * 60 * 60 * 24));
+            
+            let urgencyBorder = "border-slate-850";
+            let daysColor = "text-white";
+            
+            if (remainingDays < 0) {
+                daysColor = "text-slate-500";
+            } else if (remainingDays <= 15) {
+                urgencyBorder = "border-rose-500/40 ring-1 ring-rose-500/20";
+                daysColor = "text-rose-400 font-extrabold";
+            } else if (remainingDays <= 45) {
+                urgencyBorder = "border-amber-500/30";
+                daysColor = "text-amber-400 font-bold";
+            } else {
+                daysColor = "text-emerald-400";
+            }
+
+            // Categories Badge Theme
+            let catBadge = "";
+            if (exam.category === 'Govt Job') {
+                catBadge = `<span class="bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-[10px] px-2.5 py-0.5 rounded-full font-bold">Govt Job</span>`;
+            } else if (exam.category === 'Admission') {
+                catBadge = `<span class="bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10px] px-2.5 py-0.5 rounded-full font-bold">Admission</span>`;
+            } else if (exam.category === 'Bank/Private') {
+                catBadge = `<span class="bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] px-2.5 py-0.5 rounded-full font-bold">Banking/Private</span>`;
+            } else if (exam.category === 'Academic') {
+                catBadge = `<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] px-2.5 py-0.5 rounded-full font-bold">Board/Academic</span>`;
+            } else {
+                catBadge = `<span class="bg-purple-500/20 text-purple-300 border border-purple-500/30 text-[10px] px-2.5 py-0.5 rounded-full font-bold">Professional</span>`;
+            }
+
+            // Timeline Calculation: Preparation window progress calculation
+            const prepStart = new Date(exam.prepStart || "2026-01-01").getTime();
+            const totalWindow = examDateTime - prepStart;
+            const elapsed = now - prepStart;
+            let prepPercent = 0;
+            if (totalWindow > 0 && elapsed > 0) {
+                prepPercent = Math.min(Math.round((elapsed / totalWindow) * 100), 100);
+            }
+
+            const dateOptions = { year: 'numeric', month: 'short', day: 'numeric' };
+            const dateStr = new Date(exam.date).toLocaleDateString('en-US', dateOptions);
+
+            card.innerHTML = `
+                <!-- Card Header -->
+                <div class="p-4 border-b border-slate-800/80 space-y-3">
+                    <div class="flex items-center justify-between">
+                        ${catBadge}
+                        <div class="flex items-center gap-1 text-[10px] text-emerald-400 bg-emerald-950/40 border border-emerald-800/30 px-2 py-0.5 rounded font-mono">
+                            <i class="fa-solid fa-satellite text-[9px] animate-pulse"></i>
+                            <span>Synced</span>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-extrabold text-white text-sm md:text-base leading-snug line-clamp-2 hover:text-emerald-400 cursor-pointer transition-colors" onclick="toggleDetails('${exam.id}')">
+                            ${exam.name}
+                        </h4>
+                        <p class="text-[11px] text-slate-400 mt-1 flex items-center gap-1.5">
+                            <i class="fa-solid fa-landmark text-slate-500"></i> ${exam.org}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Preparation Progression Bar -->
+                <div class="px-4 pt-3">
+                    <div class="flex justify-between items-center text-[10px] text-slate-500 mb-1">
+                        <span>Prep Timeline Progress</span>
+                        <span class="font-bold font-mono text-slate-300">${prepPercent}%</span>
+                    </div>
+                    <div class="w-full bg-slate-950 rounded-full h-1.5 overflow-hidden border border-slate-850">
+                        <div class="bg-gradient-to-r from-emerald-600 to-emerald-400 h-1.5 rounded-full" style="width: ${prepPercent}%"></div>
+                    </div>
+                </div>
+
+                <!-- Card Body Countdown Block -->
+                <div class="p-4 bg-slate-950/20 flex-1 flex flex-col justify-center">
+                    <div class="grid grid-cols-4 gap-2 text-center select-none" id="countdown-box-${exam.id}">
+                        <div class="bg-slate-950 rounded-lg p-2 border border-slate-900">
+                            <span class="block text-lg font-black tracking-tight ${daysColor}" id="days-${exam.id}">--</span>
+                            <span class="text-[9px] text-slate-500 uppercase font-bold">Days</span>
+                        </div>
+                        <div class="bg-slate-950 rounded-lg p-2 border border-slate-900">
+                            <span class="block text-lg font-black tracking-tight text-slate-300" id="hours-${exam.id}">--</span>
+                            <span class="text-[9px] text-slate-500 uppercase font-bold">Hours</span>
+                        </div>
+                        <div class="bg-slate-950 rounded-lg p-2 border border-slate-900">
+                            <span class="block text-lg font-black tracking-tight text-slate-300" id="mins-${exam.id}">--</span>
+                            <span class="text-[9px] text-slate-500 uppercase font-bold">Mins</span>
+                        </div>
+                        <div class="bg-slate-950 rounded-lg p-2 border border-slate-900">
+                            <span class="block text-lg font-black tracking-tight text-slate-300" id="secs-${exam.id}">--</span>
+                            <span class="text-[9px] text-slate-500 uppercase font-bold">Secs</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3 flex items-center justify-between text-xs">
+                        <span class="text-slate-400">Target Date:</span>
+                        <span class="font-bold text-slate-200 flex items-center gap-1.5">
+                            <i class="fa-regular fa-calendar-check text-slate-400"></i> ${dateStr}
+                        </span>
+                    </div>
+
+                    <!-- Collapsible Details / Syllabus -->
+                    <div id="details-${exam.id}" class="hidden mt-3 pt-3 border-t border-slate-800 space-y-2 text-[11px] leading-relaxed text-slate-300 bg-slate-950/60 p-2.5 rounded-lg border border-slate-900">
+                        <div>
+                            <span class="font-bold text-emerald-400 uppercase tracking-wider text-[9px] block">Crawl Element Selectors</span>
+                            <span class="font-mono text-slate-400 block break-all text-[10px]">${exam.selector || '.notice-feed'}</span>
+                        </div>
+                        <div class="pt-1.5">
+                            <span class="font-bold text-slate-200 uppercase tracking-wider text-[9px] block">Core Syllabus Syllabus</span>
+                            <span class="text-slate-300 block mt-0.5">${exam.syllabus || 'Syllabus and exam structural patterns currently under verification.'}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Actions & Meta Source -->
+                <div class="p-3 bg-slate-900 border-t border-slate-850 flex items-center justify-between text-[11px]">
+                    <a href="${exam.url || '#'}" target="_blank" class="text-slate-400 hover:text-emerald-400 flex items-center gap-1.5 transition-colors font-semibold">
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> Visit Portal
+                    </a>
+                    
+                    <div class="flex items-center gap-3">
+                        <button onclick="toggleDetails('${exam.id}')" class="text-slate-400 hover:text-white flex items-center gap-1 transition-colors" title="Toggle Guidelines">
+                            <i class="fa-solid fa-circle-info"></i> Details
+                        </button>
+                        <button onclick="editExam('${exam.id}')" title="Edit schema selector" class="text-slate-400 hover:text-white transition-colors">
+                            <i class="fa-solid fa-sliders"></i>
+                        </button>
+                        <button onclick="deleteExam('${exam.id}')" title="Delete record" class="text-slate-400 hover:text-rose-400 transition-colors">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // Setup clock cycle specifically for this target exam card
+            runCountdownTick(exam.id, exam.date);
+
+            return card;
+        }
+
+        // Toggle Expandable Info Drawer
+        function toggleDetails(id) {
+            const drawer = document.getElementById(`details-${id}`);
+            if (drawer) {
+                drawer.classList.toggle('hidden');
+            }
+        }
+
+        // Ticking execution countdown logic
+        function runCountdownTick(examId, examDateString) {
+            function updateTick() {
+                const daysEl = document.getElementById(`days-${examId}`);
+                const hoursEl = document.getElementById(`hours-${examId}`);
+                const minsEl = document.getElementById(`mins-${examId}`);
+                const secsEl = document.getElementById(`secs-${examId}`);
+
+                if (!daysEl || !hoursEl || !minsEl || !secsEl) return;
+
+                const targetTime = new Date(examDateString + "T00:00:00+06:00").getTime();
+                const now = new Date().getTime();
+                const diff = targetTime - now;
+
+                if (diff < 0) {
+                    daysEl.innerText = "00";
+                    hoursEl.innerText = "00";
+                    minsEl.innerText = "00";
+                    secsEl.innerText = "00";
+                    
+                    const countBox = document.getElementById(`countdown-box-${examId}`);
+                    if (countBox) countBox.classList.add('opacity-40');
+                    return;
+                }
+
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+                daysEl.innerText = days < 10 ? '0' + days : days;
+                hoursEl.innerText = hours < 10 ? '0' + hours : hours;
+                minsEl.innerText = mins < 10 ? '0' + mins : mins;
+                secsEl.innerText = secs < 10 ? '0' + secs : secs;
+            }
+
+            updateTick();
+            setInterval(updateTick, 1000);
+        }
+
+        // Update Statistics metric strip
+        function updateStatistics() {
+            const total = examsDatabase.length;
+            const govt = examsDatabase.filter(e => e.category === 'Govt Job').length;
+            const admission = examsDatabase.filter(e => e.category === 'Admission').length;
+            const academic = examsDatabase.filter(e => e.category === 'Academic').length;
+
+            const activeExams = examsDatabase.filter(e => {
+                const diff = new Date(e.date) - new Date();
+                return diff > 0;
+            });
+
+            activeExams.sort((a, b) => new Date(a.date) - new Date(b.date));
+            const nearest = activeExams[0];
+
+            document.getElementById('stat-total').innerText = total;
+            document.getElementById('stat-govt').innerText = govt;
+            document.getElementById('stat-admission').innerText = admission;
+            document.getElementById('stat-academic').innerText = academic;
+
+            if (nearest) {
+                document.getElementById('stat-nearest-title').innerText = nearest.name;
+                const diffTime = Math.abs(new Date(nearest.date) - new Date());
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                document.getElementById('stat-nearest-days').innerText = `${diffDays} Days Remaining`;
+            } else {
+                document.getElementById('stat-nearest-title').innerText = "All Completed";
+                document.getElementById('stat-nearest-days').innerText = "0 Upcoming deadlines";
+            }
+        }
+
+        // Form Submit handler
+        function handleFormSubmit(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('form-name').value;
+            const org = document.getElementById('form-org').value;
+            const category = document.getElementById('form-category').value;
+            const date = document.getElementById('form-date').value;
+            const url = document.getElementById('form-url').value;
+            const selector = document.getElementById('form-selector').value;
+            const prepStart = document.getElementById('form-prep-start').value;
+            const syllabus = document.getElementById('form-syllabus').value;
+
+            const examObj = {
+                id: 'exam-' + Date.now(),
+                name,
+                org,
+                category,
+                date,
+                prepStart: prepStart || "2026-01-01",
+                url,
+                selector: selector || '.notice-feed',
+                status: 'Synced',
+                syllabus: syllabus || 'Guidelines mapped dynamically from upstream server notifications.'
+            };
+
+            const index = examsDatabase.findIndex(e => e.name.toLowerCase() === name.toLowerCase());
+            if (index !== -1) {
+                examsDatabase[index] = { ...examsDatabase[index], ...examObj, id: examsDatabase[index].id };
+                showToast("Schema Modified", `Update details saved for ${name}`, "success");
+                logToConsole(`Patched crawl schema for designated host selector mapping: "${name}"`, "SUCCESS");
+            } else {
+                examsDatabase.push(examObj);
+                showToast("New Target Registered", `Monitoring node established for ${name}`, "success");
+                logToConsole(`Inserted new target to daemon tracking engine: "${name}"`, "INFO");
+            }
+
+            saveToLocalStorage();
+            refreshDashboard();
+            switchTab('dashboard');
+
+            document.getElementById('add-exam-form').reset();
+        }
+
+        // Delete Registered Target Exam
+        function deleteExam(id) {
+            const target = examsDatabase.find(e => e.id === id);
+            examsDatabase = examsDatabase.filter(e => e.id !== id);
+            saveToLocalStorage();
+            refreshDashboard();
+            showToast("Tracker Removed", `Successfully deleted tracker node for: ${target ? target.name : 'Target'}.`, "warning");
+            logToConsole(`Wiped designated schema node reference: ${id}`, "WARNING");
+        }
+
+        // Edit Config Map details
+        function editExam(id) {
+            const exam = examsDatabase.find(e => e.id === id);
+            if (!exam) return;
+
+            document.getElementById('form-name').value = exam.name;
+            document.getElementById('form-org').value = exam.org;
+            document.getElementById('form-category').value = exam.category;
+            document.getElementById('form-date').value = exam.date;
+            document.getElementById('form-prep-start').value = exam.prepStart || "2026-01-01";
+            document.getElementById('form-url').value = exam.url || '';
+            document.getElementById('form-selector').value = exam.selector || '';
+            document.getElementById('form-syllabus').value = exam.syllabus || '';
+
+            switchTab('add-exam');
+            showToast("Loading Crawler Schema", "Adjust targeted elements selectors map details...", "info");
+        }
+
+        // Re-seed Master Bangladesh Database (Wipe Local modifications)
+        function loadDefaultDatabase() {
+            localStorage.removeItem('bd_exams_db_v2');
+            location.reload();
+        }
+
+        function refreshDashboard() {
+            applyFilters();
+            updateStatistics();
+        }
+
+        // ICS CALENDAR EXPORT CORE ENGINE
+        function exportAllExamsToICS() {
+            let icsContent = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//BD National Exam Tracker//EN\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\n";
+            
+            examsDatabase.forEach(exam => {
+                const dateClean = exam.date.replace(/-/g, '');
+                const uid = exam.id + "@exams.scrapers.gov.bd";
+                icsContent += "BEGIN:VEVENT\r\n";
+                icsContent += `UID:${uid}\r\n`;
+                icsContent += `DTSTART;VALUE=DATE:${dateClean}\r\n`;
+                icsContent += `DTEND;VALUE=DATE:${dateClean}\r\n`;
+                icsContent += `SUMMARY:${exam.name} - ${exam.org}\r\n`;
+                icsContent += `DESCRIPTION:Domain: ${exam.category}. Syllabus Brief: ${exam.syllabus || 'N/A'}\r\n`;
+                icsContent += `URL:${exam.url || 'http://bpsc.gov.bd'}\r\n`;
+                icsContent += "END:VEVENT\r\n";
+            });
+            
+            icsContent += "END:VCALENDAR";
+
+            // Trigger browser download using legacy string copying fallback context
+            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = "bangladesh-exam-schedule.ics";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            
+            showToast("Export Completed", "ICS file generated. Import this to Google Calendar or Microsoft Outlook.", "success");
+            logToConsole("ICS file generated and pushed for local client integration.", "SUCCESS");
+        }
+
+        // INTERACTIVE GRID CALENDAR ENGINE
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+        function changeMonth(direction) {
+            calendarDate.setMonth(calendarDate.getMonth() + direction);
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const daysContainer = document.getElementById('calendar-days');
+            const monthYearText = document.getElementById('calendar-month-year');
+            if (!daysContainer || !monthYearText) return;
+
+            daysContainer.innerHTML = "";
+
+            const year = calendarDate.getFullYear();
+            const month = calendarDate.getMonth();
+
+            monthYearText.innerText = `${monthNames[month]} ${year}`;
+
+            const firstDayIndex = new Date(year, month, 1).getDay();
+            const lastDayDate = new Date(year, month + 1, 0).getDate();
+            const prevLastDayDate = new Date(year, month, 0).getDate();
+
+            // Previous Month filler padding days
+            for (let x = firstDayIndex; x > 0; x--) {
+                const dayDiv = document.createElement('div');
+                dayDiv.className = "bg-slate-950/40 border border-slate-900/60 p-2 text-slate-700 text-xs text-right min-h-[70px]";
+                dayDiv.innerText = prevLastDayDate - x + 1;
+                daysContainer.appendChild(dayDiv);
+            }
+
+            // Current Month Days block
+            for (let i = 1; i <= lastDayDate; i++) {
+                const dayDiv = document.createElement('div');
+                dayDiv.className = "bg-slate-950/90 border border-slate-800 p-2 flex flex-col justify-between items-end min-h-[75px] hover:bg-slate-900 transition-colors";
+                
+                const currentStrDay = i < 10 ? '0' + i : i;
+                const currentStrMonth = (month + 1) < 10 ? '0' + (month + 1) : (month + 1);
+                const compareDateString = `${year}-${currentStrMonth}-${currentStrDay}`;
+
+                const numberSpan = document.createElement('span');
+                numberSpan.className = "text-xs text-slate-400 font-bold font-mono";
+                numberSpan.innerText = i;
+                dayDiv.appendChild(numberSpan);
+
+                // Highlight Today
+                const today = new Date();
+                if (today.getFullYear() === year && today.getMonth() === month && today.getDate() === i) {
+                    dayDiv.classList.add('ring-2', 'ring-emerald-500/60', 'bg-emerald-500/5');
+                }
+
+                // Match and render exams mapped to this target calendar day
+                const matchedExams = examsDatabase.filter(e => e.date === compareDateString);
+                if (matchedExams.length > 0) {
+                    const listContainer = document.createElement('div');
+                    listContainer.className = "w-full space-y-1 mt-1 text-left";
+
+                    matchedExams.forEach(exam => {
+                        const label = document.createElement('div');
+                        let catTheme = "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
+                        if (exam.category === 'Govt Job') catTheme = "bg-indigo-500/20 text-indigo-300 border-indigo-500/30";
+                        if (exam.category === 'Admission') catTheme = "bg-rose-500/20 text-rose-300 border-rose-500/30";
+                        if (exam.category === 'Bank/Private') catTheme = "bg-amber-500/20 text-amber-300 border-amber-500/30";
+                        if (exam.category === 'Professional/Licensing') catTheme = "bg-purple-500/20 text-purple-300 border-purple-500/30";
+
+                        label.className = `text-[9px] font-bold px-1 py-0.5 rounded border truncate ${catTheme} cursor-pointer`;
+                        label.title = exam.name;
+                        label.innerText = exam.name;
+                        
+                        label.onclick = (e) => {
+                            e.stopPropagation();
+                            switchTab('dashboard');
+                            
+                            // Highlight selected exam target card
+                            const element = document.querySelector(`[data-id="${exam.id}"]`);
+                            if (element) {
+                                element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                element.classList.add('ring-4', 'ring-emerald-500/60');
+                                setTimeout(() => {
+                                    element.classList.remove('ring-4', 'ring-emerald-500/60');
+                                }, 3000);
+                            }
+                        };
+                        listContainer.appendChild(label);
+                    });
+
+                    dayDiv.appendChild(listContainer);
+                }
+
+                daysContainer.appendChild(dayDiv);
+            }
+
+            // Fill tail blank cells of the month
+            const totalCells = firstDayIndex + lastDayDate;
+            const remainingCells = 42 - totalCells;
+
+            for (let j = 1; j <= remainingCells; j++) {
+                const dayDiv = document.createElement('div');
+                dayDiv.className = "bg-slate-950/40 border border-slate-900/60 p-2 text-slate-700 text-xs text-right min-h-[70px]";
+                dayDiv.innerText = j;
+                daysContainer.appendChild(dayDiv);
+            }
+        }
+
+        // Toast Manager
+        function showToast(title, body, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            toast.className = "bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-2xl flex gap-3 pointer-events-auto items-start transform translate-y-2 transition-all duration-300";
+            
+            let icon = '<i class="fa-solid fa-bell text-indigo-400 text-lg"></i>';
+            if (type === 'success') {
+                icon = '<i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>';
+            } else if (type === 'warning') {
+                icon = '<i class="fa-solid fa-circle-exclamation text-amber-400 text-lg"></i>';
+            } else if (type === 'error') {
+                icon = '<i class="fa-solid fa-triangle-exclamation text-rose-500 text-lg"></i>';
+            }
+
+            toast.innerHTML = `
+                <div class="mt-0.5 shrink-0">${icon}</div>
+                <div class="flex-1">
+                    <h5 class="text-xs font-bold text-white">${title}</h5>
+                    <p class="text-[11px] text-slate-400 mt-0.5">${body}</p>
+                </div>
+                <button onclick="this.parentElement.remove()" class="text-slate-500 hover:text-slate-300"><i class="fa-solid fa-xmark text-xs"></i></button>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 6000);
+        }
+    </script>
+</body>
+</html>
